@@ -22,7 +22,7 @@ export default async function Dashboard() {
   // Hinglish users hear Hindi: a Hindi voice reads Devanagari correctly
   const say = words[lang === "en" ? "en" : "hi"];
   const spoken: Record<string, string> = {};
-  const icons: Record<string, string> = { attendance: "✅", manage: "➕", fees: "💰", tests: "📝", homework: "📚", messages: "💬", notifications: "🔔" };
+  const icons: Record<string, string> = { attendance: "✅", manage: "➕", fees: "💰", tests: "📝", homework: "📚", messages: "💬", notifications: "🔔", admin: "⚙️" };
 
   const res = await {
     parent: () => db.from("students").select("id, name:full_name, note:class_name").order("full_name"),
@@ -53,6 +53,7 @@ export default async function Dashboard() {
     ["homework", t.homework, ["parent", "teacher", "centre_admin"]],
     ["messages", t.messages, ["parent", "teacher", "centre_admin"]],
     ["notifications", t.notifications, ["parent"]],
+    ["admin", role === "super_admin" ? "Centres aur plans" : "Teachers aur parents", ["centre_admin", "super_admin"]],
   ];
   const title = { parent: t.mine, teacher: t.batches, centre_admin: t.students, super_admin: t.centres }[role];
 
