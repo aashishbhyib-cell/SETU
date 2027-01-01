@@ -7,9 +7,9 @@ type Row = { id: string; name: string; note: string };
 
 const screens: Record<Role, { title: string; list: string; empty: string; soon: string[] }> = {
   parent: { title: "Parent", list: "Aapke bachche", empty: "Abhi koi bachcha juda nahi hai. Apne tuition centre se link karwayein.",
-    soon: ["Teacher se baat"] },
+    soon: [] },
   teacher: { title: "Teacher", list: "Aapke batches", empty: "Abhi koi batch nahi mila. Centre Admin se batch assign karwayein.",
-    soon: ["Parents ko message"] },
+    soon: [] },
   centre_admin: { title: "Centre Admin", list: "Students", empty: "Abhi koi student nahi hai.",
     soon: ["Teachers", "Reports", "Announcements"] },
   super_admin: { title: "Super Admin", list: "Tuition centres", empty: "Abhi koi centre register nahi hua.",
@@ -69,6 +69,8 @@ export default async function Dashboard() {
           <a href="/dashboard/tests" className={role === "super_admin" ? "hidden" : "rounded-xl bg-[#2453d4] p-4 text-lg font-semibold text-white"}>Tests aur results</a>
           {role !== "super_admin" && (
             <a href="/dashboard/homework" className="rounded-xl bg-[#0b1f4d] p-4 text-lg font-semibold text-white">Homework aur timetable</a>)}
+          {role !== "super_admin" && <a href="/dashboard/messages" className="rounded-xl border-2 border-[#2453d4] bg-white p-4 text-lg font-semibold text-[#2453d4]">Messages</a>}
+          {role === "parent" && <a href="/dashboard/notifications" className="rounded-xl border-2 border-[#2453d4] bg-white p-4 text-lg font-semibold text-[#2453d4]">Notifications</a>}
         </nav>
         <section className="rounded-2xl bg-white p-5">
           <h1 className="text-xl font-extrabold">{s.list}{!res.error && ` (${rows.length})`}</h1>
@@ -89,7 +91,7 @@ export default async function Dashboard() {
         <section>
           <h2 className="font-semibold">Aane wale features</h2>
           <ul className="mt-2 grid grid-cols-2 gap-3">
-            {s.soon.map((f) => (
+            {s.soon.filter(Boolean).map((f) => (
               <li key={f} className="rounded-xl border border-dashed border-[#2453d4]/40 p-4 text-slate-600">{f}</li>
             ))}
           </ul>
