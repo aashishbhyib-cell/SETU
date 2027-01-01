@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/server";
+import Speak from "../speak";
 
 type D = { name: string; day?: string; amount?: number; title?: string };
 const text: Record<string, Record<string, (d: D) => string>> = {
@@ -17,14 +18,19 @@ export default async function Notifications() {
   if (!user) redirect("/login");
   const me = await db.from("users").select("language").eq("id", user.id).single();
   const res = await db.from("notifications").select("id, kind, data, created_at").order("created_at", { ascending: false }).limit(50);
-  const t = text[me.data?.language ?? "hinglish"];
+  const lang = me.data?.language ?? "hinglish";
+  const t = text[lang];
+  const say = text[lang === "en" ? "en" : "hi"];
   return (
     <main className="mx-auto max-w-md p-4 space-y-3">
       <a href="/dashboard" className="inline-block py-2 font-semibold text-[#2453d4]">Dashboard par wapas</a>
       <h1 className="text-xl font-extrabold">Notifications</h1>
       {res.error && <p role="alert" className="text-red-700">{res.error.message}</p>}
       {res.data?.length === 0 && <p>Abhi koi notification nahi hai.</p>}
-      {res.data?.map((n) => <p key={n.id} className="rounded-xl bg-white p-4 text-lg">{t[n.kind]?.(n.data as D) ?? n.kind}</p>)}
+      {res.data?.map((n) => <div key={n.id} className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 text-lg">
+          <p>{t[n.kind]?.(n.data as D) ?? n.kind}</p>
+          {say[n.kind] && <Speak text={say[n.kind](n.data as D)} lang={lang} />}
+        </div>)}
     </main>
   );
 }
