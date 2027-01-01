@@ -1,0 +1,25 @@
+
+> build
+> next build
+
+   ▲ Next.js 15.5.31
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (116kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (272kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ ✓ Compiled successfully in 11.6s
+   Linting and checking validity of types ...
+Failed to compile.
+
+./lib/server.ts:9:16
+Type error: Parameter 'list' implicitly has an 'any' type.
+
+[0m [90m  7 |[39m     cookies[33m:[39m {
+ [90m  8 |[39m       getAll[33m:[39m () [33m=>[39m store[33m.[39mgetAll()[33m,[39m
+[31m[1m>[22m[39m[90m  9 |[39m       setAll[33m:[39m (list) [33m=>[39m {
+ [90m    |[39m                [31m[1m^[22m[39m
+ [90m 10 |[39m         [36mtry[39m { list[33m.[39mforEach((c) [33m=>[39m store[33m.[39m[36mset[39m(c[33m.[39mname[33m,[39m c[33m.[39mvalue[33m,[39m c[33m.[39moptions))[33m;[39m }
+ [90m 11 |[39m         [36mcatch[39m { [90m/* read-only in server components; middleware refreshes */[39m }
+ [90m 12 |[39m       }[33m,[39m[0m
+Next.js build worker exited with code: 1 and signal: null

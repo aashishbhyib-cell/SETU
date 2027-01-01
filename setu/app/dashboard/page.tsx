@@ -7,9 +7,9 @@ type Row = { id: string; name: string; note: string };
 
 const screens: Record<Role, { title: string; list: string; empty: string; soon: string[] }> = {
   parent: { title: "Parent", list: "Aapke bachche", empty: "Abhi koi bachcha juda nahi hai. Apne tuition centre se link karwayein.",
-    soon: ["Results", "Homework", "Teacher se baat"] },
+    soon: ["Teacher se baat"] },
   teacher: { title: "Teacher", list: "Aapke batches", empty: "Abhi koi batch nahi mila. Centre Admin se batch assign karwayein.",
-    soon: ["Tests aur marks", "Homework", "Parents ko message"] },
+    soon: ["Parents ko message"] },
   centre_admin: { title: "Centre Admin", list: "Students", empty: "Abhi koi student nahi hai.",
     soon: ["Teachers", "Reports", "Announcements"] },
   super_admin: { title: "Super Admin", list: "Tuition centres", empty: "Abhi koi centre register nahi hua.",
@@ -66,6 +66,9 @@ export default async function Dashboard() {
             <a href="/dashboard/manage" className="rounded-xl bg-[#0b1f4d] p-4 text-lg font-semibold text-white">Batch aur student jodein</a>)}
           {(role === "parent" || role === "centre_admin") && (
             <a href="/dashboard/fees" className="rounded-xl bg-[#0b7a73] p-4 text-lg font-semibold text-white">Fees dekhein</a>)}
+          <a href="/dashboard/tests" className={role === "super_admin" ? "hidden" : "rounded-xl bg-[#2453d4] p-4 text-lg font-semibold text-white"}>Tests aur results</a>
+          {role !== "super_admin" && (
+            <a href="/dashboard/homework" className="rounded-xl bg-[#0b1f4d] p-4 text-lg font-semibold text-white">Homework aur timetable</a>)}
         </nav>
         <section className="rounded-2xl bg-white p-5">
           <h1 className="text-xl font-extrabold">{s.list}{!res.error && ` (${rows.length})`}</h1>
