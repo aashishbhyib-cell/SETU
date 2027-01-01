@@ -7,11 +7,11 @@ type Row = { id: string; name: string; note: string };
 
 const screens: Record<Role, { title: string; list: string; empty: string; soon: string[] }> = {
   parent: { title: "Parent", list: "Aapke bachche", empty: "Abhi koi bachcha juda nahi hai. Apne tuition centre se link karwayein.",
-    soon: ["Attendance", "Fees", "Results", "Homework", "Teacher se baat"] },
+    soon: ["Fees", "Results", "Homework", "Teacher se baat"] },
   teacher: { title: "Teacher", list: "Aapke batches", empty: "Abhi koi batch nahi mila. Centre Admin se batch assign karwayein.",
-    soon: ["Attendance lagayein", "Tests aur marks", "Homework", "Parents ko message"] },
+    soon: ["Tests aur marks", "Homework", "Parents ko message"] },
   centre_admin: { title: "Centre Admin", list: "Students", empty: "Abhi koi student nahi hai.",
-    soon: ["Teachers", "Batches", "Fees", "Reports", "Announcements"] },
+    soon: ["Teachers", "Fees", "Reports", "Announcements"] },
   super_admin: { title: "Super Admin", list: "Tuition centres", empty: "Abhi koi centre register nahi hua.",
     soon: ["Approve / suspend", "Subscription plans", "Revenue", "Support"] },
 };
@@ -34,7 +34,19 @@ export default async function Dashboard() {
     super_admin: () => db.from("tuition_centres").select("id, name, note:status").order("name"),
   }[role];
   const res = await query();
-  const rows = (res.data ?? []) as unknown as Row[];
+  let rows = (res.data ?? []) as unknown as Row[];
+
+  let attendanceError = "";
+  if (role === "parent") {
+    const month = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
+    const a = await db.from("attendance").select("student_id, status").gte("day", `${month}-01`);
+    if (a.error) attendanceError = a.error.message;
+    rows = rows.map((r) => {
+      const mine = (a.data ?? []).filter((x) => x.student_id === r.id);
+      const present = mine.filter((x) => x.status === "present").length;
+      return { ...r, note: a.error ? "" : mine.length ? `Is mahine ${present}/${mine.length} present` : "Attendance nahi lagi" };
+    });
+  }
 
   return (
     <div className="min-h-screen">
@@ -46,6 +58,13 @@ export default async function Dashboard() {
         <Logout />
       </header>
       <main className="mx-auto max-w-2xl p-4 space-y-6">
+        {attendanceError && <p role="alert" className="text-red-700">Attendance load nahi hui: {attendanceError}</p>}
+        <nav className="grid gap-3">
+          {(role === "teacher" || role === "centre_admin") && (
+            <a href="/dashboard/attendance" className="rounded-xl bg-[#2453d4] p-4 text-lg font-semibold text-white">Attendance lagayein</a>)}
+          {role === "centre_admin" && (
+            <a href="/dashboard/manage" className="rounded-xl bg-[#0b1f4d] p-4 text-lg font-semibold text-white">Batch aur student jodein</a>)}
+        </nav>
         <section className="rounded-2xl bg-white p-5">
           <h1 className="text-xl font-extrabold">{s.list}{!res.error && ` (${rows.length})`}</h1>
           {res.error ? (
