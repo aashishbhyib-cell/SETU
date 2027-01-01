@@ -7,11 +7,11 @@ type Row = { id: string; name: string; note: string };
 
 const screens: Record<Role, { title: string; list: string; empty: string; soon: string[] }> = {
   parent: { title: "Parent", list: "Aapke bachche", empty: "Abhi koi bachcha juda nahi hai. Apne tuition centre se link karwayein.",
-    soon: ["Fees", "Results", "Homework", "Teacher se baat"] },
+    soon: ["Results", "Homework", "Teacher se baat"] },
   teacher: { title: "Teacher", list: "Aapke batches", empty: "Abhi koi batch nahi mila. Centre Admin se batch assign karwayein.",
     soon: ["Tests aur marks", "Homework", "Parents ko message"] },
   centre_admin: { title: "Centre Admin", list: "Students", empty: "Abhi koi student nahi hai.",
-    soon: ["Teachers", "Fees", "Reports", "Announcements"] },
+    soon: ["Teachers", "Reports", "Announcements"] },
   super_admin: { title: "Super Admin", list: "Tuition centres", empty: "Abhi koi centre register nahi hua.",
     soon: ["Approve / suspend", "Subscription plans", "Revenue", "Support"] },
 };
@@ -64,6 +64,8 @@ export default async function Dashboard() {
             <a href="/dashboard/attendance" className="rounded-xl bg-[#2453d4] p-4 text-lg font-semibold text-white">Attendance lagayein</a>)}
           {role === "centre_admin" && (
             <a href="/dashboard/manage" className="rounded-xl bg-[#0b1f4d] p-4 text-lg font-semibold text-white">Batch aur student jodein</a>)}
+          {(role === "parent" || role === "centre_admin") && (
+            <a href="/dashboard/fees" className="rounded-xl bg-[#0b7a73] p-4 text-lg font-semibold text-white">Fees dekhein</a>)}
         </nav>
         <section className="rounded-2xl bg-white p-5">
           <h1 className="text-xl font-extrabold">{s.list}{!res.error && ` (${rows.length})`}</h1>
