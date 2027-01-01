@@ -1,18 +1,76 @@
 import { redirect } from "next/navigation";
 import { serverClient } from "@/lib/server";
+import Logout from "./logout";
 
-const titles = { parent: "Parent", teacher: "Teacher", centre_admin: "Centre Admin", super_admin: "Super Admin" };
+type Role = "parent" | "teacher" | "centre_admin" | "super_admin";
+type Row = { id: string; name: string; note: string };
+
+const screens: Record<Role, { title: string; list: string; empty: string; soon: string[] }> = {
+  parent: { title: "Parent", list: "Aapke bachche", empty: "Abhi koi bachcha juda nahi hai. Apne tuition centre se link karwayein.",
+    soon: ["Attendance", "Fees", "Results", "Homework", "Teacher se baat"] },
+  teacher: { title: "Teacher", list: "Aapke batches", empty: "Abhi koi batch nahi mila. Centre Admin se batch assign karwayein.",
+    soon: ["Attendance lagayein", "Tests aur marks", "Homework", "Parents ko message"] },
+  centre_admin: { title: "Centre Admin", list: "Students", empty: "Abhi koi student nahi hai.",
+    soon: ["Teachers", "Batches", "Fees", "Reports", "Announcements"] },
+  super_admin: { title: "Super Admin", list: "Tuition centres", empty: "Abhi koi centre register nahi hua.",
+    soon: ["Approve / suspend", "Subscription plans", "Revenue", "Support"] },
+};
 
 export default async function Dashboard() {
   const db = await serverClient();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/login");
-  const { data, error } = await db.from("users").select("role, full_name").eq("id", user.id).single();
+
+  const { data: me, error } = await db.from("users").select("role, full_name").eq("id", user.id).single();
   if (error) return <p className="p-6" role="alert">Profile load nahi hua: {error.message}</p>;
+  const role = me.role as Role;
+  const s = screens[role];
+
+  // Row Level Security decides which rows come back
+  const query = {
+    parent: () => db.from("students").select("id, name:full_name, note:class_name").order("full_name"),
+    teacher: () => db.from("batches").select("id, name").order("name"),
+    centre_admin: () => db.from("students").select("id, name:full_name, note:class_name").order("full_name"),
+    super_admin: () => db.from("tuition_centres").select("id, name, note:status").order("name"),
+  }[role];
+  const res = await query();
+  const rows = (res.data ?? []) as unknown as Row[];
+
   return (
-    <main className="p-6">
-      <h1 className="text-3xl font-extrabold">{titles[data.role as keyof typeof titles]} dashboard</h1>
-      <p>Namaste {data.full_name || user.phone}. Is role ke features Phase 2 mein aayenge.</p>
-    </main>
+    <div className="min-h-screen">
+      <header className="bg-[#0b1f4d] text-white p-5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-2xl font-extrabold">SETU</p>
+          <p className="text-sm text-[#7fe3da]">{s.title}: {me.full_name || user.phone}</p>
+        </div>
+        <Logout />
+      </header>
+      <main className="mx-auto max-w-2xl p-4 space-y-6">
+        <section className="rounded-2xl bg-white p-5">
+          <h1 className="text-xl font-extrabold">{s.list}{!res.error && ` (${rows.length})`}</h1>
+          {res.error ? (
+            <p role="alert" className="text-red-700">Data load nahi hua: {res.error.message}</p>
+          ) : rows.length === 0 ? (
+            <p className="mt-2 text-slate-600">{s.empty}</p>
+          ) : (
+            <ul className="mt-2 divide-y">
+              {rows.map((r) => (
+                <li key={r.id} className="flex justify-between py-3 text-lg">
+                  <span>{r.name}</span><span className="text-slate-500">{r.note}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section>
+          <h2 className="font-semibold">Aane wale features</h2>
+          <ul className="mt-2 grid grid-cols-2 gap-3">
+            {s.soon.map((f) => (
+              <li key={f} className="rounded-xl border border-dashed border-[#2453d4]/40 p-4 text-slate-600">{f}</li>
+            ))}
+          </ul>
+        </section>
+      </main>
+    </div>
   );
 }
